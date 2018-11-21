@@ -155,8 +155,8 @@ Modify the `OBS_INPUT` to only assimilate `l2rwbufr`
 
 ### 6.b.5 Run the 06z cycle
 `ksh run.ksh`  
-* 06 - gfsprep, gdasprep   [modify prep.sh to pull simulated obs from HPSS that were created on Theia]
-* 06 - gfsanal, gdasanal   [modify GSI code to assimilate radial winds for global configuration]
+* 06 - gfsprep, gdasprep   [modify prep.sh to pull simulated obs from HPSS that were created on Theia; 00:30 hr]
+* 06 - gfsanal, gdasanal   [modify GSI code to assimilate radial winds for global configuration; 01:39 hr]
 * 06 - gfsfcst, gdasfcst   [make sure that reflectivity is7in the diagnostic file]
 
 ### 6.b.6 Save forecast to tape.
