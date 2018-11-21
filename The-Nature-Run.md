@@ -1,7 +1,13 @@
 # **THE NATURE RUN**
 You don't need to make your own initial conditions for the foercast only workflow. There is a built-in tool. So, after we build the workflow, we can jump right in and start the simulation.
 
-## 1. Set up the nature run. 
+## 1. Add reflectivity to the diag table.
+`cd /gpfs/hps3/emc/meso/save/Donald.E.Lippi/fv3gfs-20181022/parm/parm_fv3diag`  
+`vi diag_table`  
+` "gfs_dyn",     "hs",          "hgtsfc",       "fv3_history",    "all",  .false.,  "none",  2`  
+`+"gfs_dyn",     "reflectivity","refl",         "fv3_history",    "all",  .false.,  "none",  2`
+
+## 2. Set up the nature run. 
 `cd /gpfs/hps3/emc/meso/save/Donald.E.Lippi/fv3gfs-setup-exp`  
 `vi run_NATURE.ksh`
 * CDATE=2018091100
@@ -20,13 +26,13 @@ You don't need to make your own initial conditions for the foercast only workflo
 * `ICSDIR=/gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FV3ICS/$PSLOT/`
 `rm -rf config.base.default`
 
-## 2. Run it. 
-### 2.a If the initial conditions were previously created and save on tape:
+## 3. Run it. 
+### 3.a If the initial conditions were previously created and save on tape:
 `cd /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FV3ICS`  
 `htar -xvf /NCEPDEV/emc-meso/5year/Donald.E.Lippi/rw_FV3GFS/FV3ICS/NATURE-2018091100-2018091800.tar NATURE-2018091100-2018091800`  
 `ksh run.ksh`  
 * 00 - gfsfcst  [3.5TB @ 1hrly @ C768 and takes about 1:45 hr to run on Theia and 3:15 hr on WCOSS] 
-### 2.b Start from scratch
+### 3.b Start from scratch
 `ksh run.ksh` [or set up the crontab job, if rocoto isn't updating the database, you're using the wrong version of rocoto]  
 * 00 - gfsgetic  
 The initial conditions come from:
