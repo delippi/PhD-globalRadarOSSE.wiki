@@ -116,10 +116,14 @@ change the following:
 
 Replace the gdas initial conditions with that from NODA  
 ```
-cd /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FV3ICS/NODA-2018091100-2018091800/gdas.20180911/00/INPUT
-mkdir replaced
-cp * replaced/.
-cp /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FV3ICS/NODA-2018091100-2018091800/2018091100/gfs/C768/INPUT/* .
+cd /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FV3ICS/NODA-2018091100-2018091800
+mv /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/DA-2018091100-2018091800/enkf.gdas.20180911 .
+cd /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FV3ICS.chgres/NODA-2018091100-2018091800/gdas.20180911
+mv 00 00-orig
+mkdir 00 && cd 00
+mv /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FV3ICS/NODA-2018091100-2018091800/2018091100/gfs/C768/INPUT/ .
+cd /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FV3ICS/NODA-2018091100-2018091800
+mv /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FV3ICS.chgres/NODA-2018091100-2018091800/gdas.20180911 .
 cd /gpfs/hps3/emc/meso/save/Donald.E.Lippi/PhD-globalRadarOSSE/arch_NODA/fv3ics
 ```
 Save the initial conditions.
@@ -127,9 +131,9 @@ Save the initial conditions.
 
 Move initial conditions to the correct location for running experiment.
 ```
-cd /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/NODA-2018091100-2018091800
-mv /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FV3ICS/NODAD-2018091100-2018091800/enkf.gdas.20180911 .
-mv /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FV3ICS/NODA-2018091100-2018091800/gdas.20180911 .
+cd /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/NEXRAD-2018091100-2018091800
+mv /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FV3ICS/NEXRAD-2018091100-2018091800/enkf.gdas.20180911 .
+mv /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FV3ICS/NEXRAD-2018091100-2018091800/gdas.20180911 .
 ```
 
 </p></details>
@@ -164,3 +168,39 @@ Save initial conditions to tape:
  
 </p></details>
 </p></details>
+
+##  5. Set up the experimental run.  
+<details><summary>CLICK HERE TO SEE DETAILS</summary><p>
+
+```
+cd /gpfs/hps3/emc/meso/save/Donald.E.Lippi/PhD-globalRadarOSSE/
+vi run_NODA.ksh.run  
+ksh run_NODA.ksh.run
+cd /gpfs/hps3/emc/meso/noscrub/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/NODA-2018091100-2018091800
+rm -f config.base.default
+vi config.base
+```
+modify the following  
+* `export ICSDIR="/gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FV3ICS/$PSLOT"`
+* `export FHOUT_GFS=1`
+* `export FHMAX_GFS_00=120`
+* `export FHMAX_GFS_06=120`
+* `export FHMAX_GFS_12=120`
+* `export FHMAX_GFS_18=120`
+* `export DOHYBVAR="YES"`
+* `export NMEM_ENKF=80`
+* `export SMOOTH_ENKF="YES"`
+* `export l4densvar=".true."`
+* `export lwrite4danl=".false."`
+
+* `export DONST="NO"`
+
+`rm -rf config.base.default`  
+
+```
+cd /gpfs/hps3/emc/meso/save/Donald.E.Lippi/fv3gfs-20181022/sorc/gsi.fd/scripts
+ln -sf exglobal_analysis_fv3gfs.sh.ecf.NODA exglobal_analysis_fv3gfs.sh.ecf
+```
+
+</p></details>
+
