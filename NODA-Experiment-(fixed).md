@@ -29,6 +29,7 @@ We want to create all new initial conditions by replacing the atmospheric state 
 
 ```
 cd /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100
+mkdir -p /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FV3ICS
 mv ./FV3ICS.getics/NODA-2018091100-2018091800/ ./FV3ICS/.
 mkdir -p /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/NODA-2018091100-2018091800
 cd /gpfs/hps2/ptmp/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/NODA-2018091100-2018091800
@@ -216,7 +217,19 @@ ln -sf exglobal_analysis_fv3gfs.sh.ecf.NODA exglobal_analysis_fv3gfs.sh.ecf
 
 <details><summary>sha1sum of 06hr forecast integrity check</summary><p>
 
+Enkf mem001
 ```
+da215bf97c50a96a416a47098c5a857dc0eb0d8e  NODA-2018091100-2018091800/enkf.gdas.20180911/00/mem001/gdas.t00z.atmf006.nemsio
+d2b4b24a991cd15e5a02ea310e79604bac4be452  NODA-2018091100-2018091800/enkf.gdas.20180911/06/mem001/gdas.t06z.atmf006.nemsio
+```
+GDAS
+```
+7c7125e8ecc054610da4592c2067ca368ef8fa1f  NODA-2018091100-2018091800/gdas.20180911/00/gdas.t00z.atmf006.nemsio
+520d09d06a67765f9323f7e453c7325dc1fcb846  NODA-2018091100-2018091800/gdas.20180911/06/gdas.t06z.atmf006.nemsio
+```
+Deterministic
+```
+8a6aad8b714d9ee58d62da4d12c1871999488c94  NODA-2018091100-2018091800/gfs.20180911/06/gfs.t06z.atmf006.nemsio
 ```
 
 </p></details>
@@ -236,6 +249,71 @@ ln -sf exglobal_analysis_fv3gfs.sh.ecf.NODA exglobal_analysis_fv3gfs.sh.ecf
 <details><summary>06z cycle</summary><p>
 
 ### 06z cycle
+
+### 06 cycle - Modify `/src/enkf/mpi_readobs.f90` and related scripts to run without observations
+
+<details><summary>CLICK HERE TO SEE DETAILS</summary><p>
+
+``` diff
+diff --git a/src/enkf/mpi_readobs.f90 b/src/enkf/mpi_readobs.f90
+index 89b047e..393f18f 100644
+--- a/src/enkf/mpi_readobs.f90
++++ b/src/enkf/mpi_readobs.f90
+@@ -77,7 +77,7 @@ subroutine mpi_getobs(obspath, datestring, nobs_conv, nobs_oz, nobs_sat, nobs_to
+     if(nproc == 0)print *,'nobs_conv, nobs_oz, nobs_sat = ',nobs_conv,nobs_oz,nobs_sat
+     nobs_tot = nobs_conv + nobs_oz + nobs_sat
+ ! if nobs_tot != 0 (there were some obs to read)
+-    if (nobs_tot > 0) then
++    if (nobs_tot > -1) then !lippi
+        if (nproc == 0) then
+           ! this array only needed on root.
+           allocate(anal_ob(nanals,nobs_tot))
+
+
+diff --git a/src/enkf/Makefile.conf.nco b/src/enkf/Makefile.conf.nco
+index 8c6cb87..9b6b948 100644
+--- a/src/enkf/Makefile.conf.nco
++++ b/src/enkf/Makefile.conf.nco
+@@ -43,7 +43,7 @@ LIBhdf    = #-L$(BASEDIR)/$(ARCH)/lib  -lmfhdf -ldf -lhdfjpeg -lhdfz -lsz
+   OMP = $(OMPFLAG)
+
+   FFLAGS_F90    = -DGFS
+-  EXE_FILE = global_enkf
++  EXE_FILE = global_enkf.x
+   #FFLAGS_F90    = -DWRF
+   #EXE_FILE = wrf_enkf
+   #FFLAGS_F90    = -DNMMB
+
+
+diff --git a/ush/build_enkf.sh b/ush/build_enkf.sh
+index a85a066..435d48a 100755
+--- a/ush/build_enkf.sh
++++ b/ush/build_enkf.sh
+@@ -8,6 +8,7 @@ pwd=$(pwd)
+ target=${1:-cray}
+ dir_root=${2:-$pwd}
+ clean=${3:-"YES"}
++clean="NO"
+
+ if [ $target = wcoss ]; then
+     . /usrx/local/Modules/3.2.10/init/sh
+@@ -45,11 +46,11 @@ fi
+ module list
+
+ cd $dir_root/src/enkf
+-./configure clean
++#./configure clean
+ ./configure $conf_target
+-make -f Makefile clean
++#make -f Makefile clean
+ make -f Makefile -j 8
+-cp -p global_enkf $dir_root/exec
++cp -p global_enkf.x $dir_root/exec
+
+ if [ $clean = YES ]; then
+     make -f Makefile clean
+```
+</p></details>
 
 ### 06z cycle - Modify `exglobal_analysis_fv3gfs.sh.ecf.NODA` to not assimilate any observation types.  
 ```
@@ -375,7 +453,7 @@ ksh arch_diag_fort.ksh
 
 * 06 - gfsfcst, gdasfcst   [Run time 03:33; make sure that reflectivity is in the diagnostic file]
 * 06 - gfsvrfy, gdaseomn
-* 06 - gdaseupd
+* 06 - gdaseupd [00:30 hr]
 
 <details><summary>changes to gdaseupd</summary><p>
 
@@ -409,26 +487,9 @@ index c9177f9..224ddd1 100755
 
 </p></details>
 
-
 <details><summary>12z cycle</summary><p>
 
-### 12z cycle
-### 12z cycle - Observations should be simulated.
-Double check that observation have been simulated. If they haven't, see [Create simulated radial wind observations](https://github.com/delippi/PhD-globalRadarOSSE/wiki/4.-NODA-Experiment/_edit#3-create-simulated-radial-wind-observations-do-this-step-on-theia)
-
-They should be located here:  
-`/gpfs/hps3/emc/meso/save/Donald.E.Lippi/PhD-globalRadarOSSE/get_obs/simbufr`
-
-### 12z cycle - pull down obs from tape and put in the required locations.  
-`cd /gpfs/hps3/emc/meso/save/Donald.E.Lippi/PhD-globalRadarOSSE/get_obs`  
-`ksh getSimObs.ksh` [also located: obssim/fortran/run/tools]  
-`ksh selectDRW.ksh`  
-
-### 12z cycle - Modify `prep.sh` and to grab our simulated radial winds.
-* Should already be done from 06z run.
-
-### 12z cycle - Modify `exglobal_analysis_fv3gfs.sh.ecf` to only use our simulated radial winds.
-* Should already be done from 06z run.
+### 12z cycle - We do not need any observations with this experiment  
 
 ### 12z cycle - Run
 `cd /gpfs/hps3/emc/meso/noscrub/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/NODA-2018091100-2018091800`  
@@ -444,15 +505,36 @@ ksh arch_diag_fort.ksh
 
 * 12 - gfsfcst, gdasfcst   [Run time 03:33; make sure that reflectivity is in the diagnostic file]
 * 12 - gfsvrfy, gdaseomn
-* 12 - gdaseupd
-* 12 - gfsfcst, gdasfcst   [Run time 03:33; make sure that reflectivity is in the diagnostic file]
+* 12 - gdaseupd [00:30 hr]
+
+<details><summary>changes to gdaseupd</summary><p>
+
+``` diff
+diff --git a/scripts/exglobal_enkf_update_fv3gfs.sh.ecf b/scripts/exglobal_enkf_update_fv3gfs.sh.ecf
+index c9177f9..224ddd1 100755
+--- a/scripts/exglobal_enkf_update_fv3gfs.sh.ecf
++++ b/scripts/exglobal_enkf_update_fv3gfs.sh.ecf
+@@ -128,7 +128,7 @@ if [ $USE_CFP = "YES" ]; then
+    cat > $DATA/untar.sh << EOFuntar
+ #!/bin/sh
+ memchar=\$1
+-flist="$CNVSTAT $OZNSTAT $RADSTAT"
++flist="$CNVSTAT"
+ for ftype in \$flist; do
+    if [ \$memchar = "ensmean" ]; then
+       fname=$COMOUT_ANL_ENS/\${ftype}.ensmean
+```
+
+</p></details>
+
+* 12 - gdasecen, gfsarch, gdasefmn, gdasepmn, gdaseamn
 
 ### 12z cycle - Save forecast to tape.
 `cd /gpfs/hps3/emc/meso/save/Donald.E.Lippi/PhD-globalRadarOSSE/arch_NODA`  
 `ksh run_arch.ksh` [Run time 02:20 to copy; 02:20 to htar atms; 00:20 to htar sfc; 05:00 total]
 
 ### 12z cycle - Pull down forecast to Theia and create plots.
-`cd /gpfs/hps3/emc/meso/save/Donald.E.Lippi/PhD-globalRadarOSSE/make_plots`  
+`cd /scratch4/NCEPDEV/stmp3/Donald.E.Lippi/fv3gfs_dl2rw`  
 `ksh makeplots.ksh`
 
 </p></details>
