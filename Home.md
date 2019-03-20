@@ -1,4 +1,5 @@
 Welcome to the fv3gfs-setup-exp wiki!
+The workflow diagram was created using https://www.draw.io/
 
 This is meant to document the steps to setup and run the global FV3GFS Doppler radar radial wind Observing System Simulation Experiment. There is a designated wiki page for each experiment. So far we have the following experiments, see their respective wiki pages for more information on setting up and running:  
 
