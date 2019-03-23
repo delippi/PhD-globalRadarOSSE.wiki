@@ -115,14 +115,12 @@ mv INPUT/* .
 cd /gpfs/hps3/emc/meso/noscrub/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FreeRunLow3-2018091100-2018091800
 vi config.base
 export FHMIN=0
-export FHMAX=291
+export FHMAX=9
 export gfs_cyc=1
-export FHOUT_GFS=24
-export l4densvar=".false."
-export FHMIN_ENKF=285
-export FHMAX_ENKF=291
-export assim_freq=288
+export DOHYBVAR="NO"
 export FHCYC=24
+export DONST="YES"
+export nst_anl=.false.
 
 vi config.resources
 export wtime_fcst="06:00:00"
@@ -135,10 +133,21 @@ export DIAG_TABLE="$HOMEgfs/parm/parm_fv3diag/diag_table"
 913c22ac2408e333ce26e5df9f2385e2510a63a2  gdas.t00z.atmf000.nemsio
 007e7b97a2ece2b708aead001ec925a97d8274cf  gdas.t00z.atmf003.nemsio
 7cc51fa5330be461592a273eebef69cf1afd0b40  gdas.t00z.atmf006.nemsio
+5afb69d530b3ce9873e9b0f1ea7ee1170f5d8c7d  gdas.t00z.atmf009.nemsio
+c731945666ed8c05c6195d5efb79b32d06d8f4ab  gdas.t00z.atmf012.nemsio
+f0f5c6ba0083e3160cc1182ff588f6abd6ebcd01  gdas.t00z.atmf015.nemsio
+89984cbafd0832b32d8cb0d954c14616e428d0c5  gdas.t00z.atmf018.nemsio
+bf1c6915c0ba09488b22e2c81f5aeb38d14e0d24  gdas.t00z.atmf021.nemsio
+454439fbf14b8ddacbdb497b9c652d19dc1c5fe0  gdas.t00z.atmf024.nemsio
+e0910ff62b1ee31357ce22131967bb2ba3d4a91e  gdas.t00z.atmf027.nemsio
+22c341439619868cb02c131f6b1e44cae142d567  gdas.t00z.atmf030.nemsio
+272c9bf4d4b28da065ec3a55d99f21c4ee706893  gdas.t00z.atmf033.nemsio
+ce78eb0a4b1e6c5a0e9bbf93600a157141f91743  gdas.t00z.atmf036.nemsio
 
 cd /gpfs/hps3/emc/meso/save/Donald.E.Lippi/global-workflow-20190306/sorc/gsi.fd/scripts
 vi exglobal_analysis_fv3gfs.sh.ecf.spinup
 ln -sf exglobal_analysis_fv3gfs.sh.ecf.spinup exglobal_analysis_fv3gfs.sh.ecf
+export DIAG_TABLE=${DIAG_TABLE_ENKF:-${DIAG_TABLE:-$PARM_FV3DIAG/diag_table}}
 
 
 cd /gpfs/hps3/emc/meso/noscrub/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FreeRunLow3-2018091100-2018091800
