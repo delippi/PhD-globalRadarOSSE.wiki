@@ -379,8 +379,14 @@ index 01706df..df0e47c 100755
 ```
 cd /gpfs/hps3/emc/meso/noscrub/Donald.E.Lippi/fv3gfs_dl2rw/2018091100/FreeRunLow4-2018091100-2018091800
 rocoto_viewer.py -w FreeRunLow4-2018091100-2018091800.xml -d FreeRunLow4-2018091100-2018091800.db
-boot the analysis of next cycle
+boot the analysis of next cycle, forecast, and post
 
+cd /gpfs/hps3/emc/meso/save/Donald.E.Lippi/model_spinup
+ksh nemsio2nc4_run.ksh
+
+cd /gpfs/hps3/emc/meso/save/Donald.E.Lippi/model_spinup/archive
+bsub < copy.ksh
+bsub < arch.FreeRunLow4.ksh
 ```
 
 </p></details>
