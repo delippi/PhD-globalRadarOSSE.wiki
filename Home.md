@@ -4,7 +4,7 @@ The workflow diagram was created using https://www.draw.io/
 This is meant to document the steps to setup and run the global FV3GFS Doppler radar radial wind Observing System Simulation Experiment. There is a designated wiki page for each experiment. So far we have the following experiments, see their respective wiki pages for more information on setting up and running:  
 
 ### 1. The Nature Run (NATURE)
-This is the assumed truth. This is a one week, free forecast simulation at C768 (13km). Initial conditions are made using the default methods.
+This is the assumed truth. This is a two week (2x length of experiments), free forecast simulation at C768 (13km). Initial conditions are made using the default methods.
 
 ### 2. The No Data Assimilation Experiment (NODA)
 This is the control simulation. This is also a one week, free forecast simulation at C768 (13km). Initial conditions are the same except the atmospheric state was replaced with the atmospheric state from an ensemble member before initial conditions were generated.
